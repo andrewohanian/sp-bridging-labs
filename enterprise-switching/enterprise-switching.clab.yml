@@ -1,0 +1,34 @@
+name: enterprise-switching
+mgmt:
+  network: fixedips
+  ipv4-subnet: 10.200.255.0/24
+
+topology:
+  kinds:
+    cisco_xrd:
+      image: ios-xr/xrd-control-plane:7.9.2
+    juniper_vjunosswitch:
+      image: vrnetlab/juniper_vjunos-switch:25.4R1.12
+    cisco_iol:
+      image: vrnetlab/cisco_iol:L2-17.15.01
+  nodes:
+    SW1:
+      kind: cisco_iol
+      mgmt-ipv4: 10.200.255.2
+      startup-config: lab_configs/SW1.cfg.partial
+    SW2:
+      kind: juniper_vjunosswitch
+      mgmt-ipv4: 10.200.255.3
+      startup-config: lab_configs/SW2.cfg
+    Host1:
+      kind: cisco_xrd
+      mgmt-ipv4: 10.200.255.4
+      startup-config: lab_configs/Host1.cfg
+    Host2:
+      kind: cisco_xrd
+      mgmt-ipv4: 10.200.255.5
+      startup-config: lab_configs/Host2.cfg
+  links:
+    - endpoints: ["SW1:Ethernet0/1","SW2:ge-0/0/0"]
+    - endpoints: ["SW1:Ethernet0/2","Host1:Gi0-0-0-0"]
+    - endpoints: ["SW2:ge-0/0/1","Host2:Gi0-0-0-0"]

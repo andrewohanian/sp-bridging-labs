@@ -1,0 +1,51 @@
+name: nni-example
+mgmt:
+  network: fixedips
+  ipv4-subnet: 10.200.255.0/24
+
+topology:
+  kinds:
+    cisco_c8000:
+      image: cisco/8201-32fh:24.1.1
+    cisco_csr1000v:
+      image: vrnetlab/cisco_csr1000v:17.03.08
+    cisco_xrd:
+      image: ios-xr/xrd-control-plane:7.9.2
+    juniper_vjunosrouter:
+      image: vrnetlab/juniper_vjunos-router:25.4R1.12
+  nodes:
+    SP1-PE:
+      kind: cisco_c8000
+      mgmt-ipv4: 10.200.255.2
+      startup-config: lab_configs/SP1-PE.cfg
+    SP2-PE:
+      kind: juniper_vjunosrouter
+      mgmt-ipv4: 10.200.255.3
+      startup-config: lab_configs/SP2-PE.cfg
+    SP1-NID:
+      kind: cisco_csr1000v
+      mgmt-ipv4: 10.200.255.4
+      startup-config: lab_configs/SP1-NID.cfg
+    SP2-NID1:
+      kind: cisco_csr1000v
+      mgmt-ipv4: 10.200.255.5
+      startup-config: lab_configs/SP2-NID1.cfg
+    SP2-NID2:
+      kind: cisco_csr1000v
+      mgmt-ipv4: 10.200.255.6
+      startup-config: lab_configs/SP2-NID2.cfg
+    CPE1:
+      kind: cisco_xrd
+      mgmt-ipv4: 10.200.255.7
+      startup-config: lab_configs/CPE1.cfg
+    CPE2:
+      kind: cisco_xrd
+      mgmt-ipv4: 10.200.255.8
+      startup-config: lab_configs/CPE2.cfg
+  links:
+    - endpoints: ["SP2-NID1:eth2","CPE1:Gi0-0-0-0"]
+    - endpoints: ["SP2-NID1:eth1","SP1-NID:eth2"]
+    - endpoints: ["SP1-NID:eth1","SP1-PE:FH0_0_0_1"]
+    - endpoints: ["SP2-PE:ge-0/0/0","SP1-PE:FH0_0_0_0"]
+    - endpoints: ["SP2-PE:ge-0/0/1","SP2-NID2:eth1"]
+    - endpoints: ["SP2-NID2:eth2","CPE2:Gi0-0-0-0"]
